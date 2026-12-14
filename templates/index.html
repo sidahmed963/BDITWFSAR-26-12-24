@@ -132,27 +132,7 @@
       to { opacity: 1; transform: scale(1); }
     }
     @media (max-width: 640px) {
-      /* Use a dedicated background layer on phones for more reliable rendering
-         across mobile Chrome and Safari. The image stays behind all page content. */
-      body {
-        background-image: none;
-        background-attachment: scroll;
-        background-position: center top;
-        position: relative;
-        isolation: isolate;
-      }
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background-color: #ead2b4;
-        background-image: url("{{ url_for('static', filename='love-background.png') }}");
-        background-size: cover;
-        background-position: center center;
-        background-repeat: no-repeat;
-      }
+      body { background-attachment: scroll; background-position: center top; }
       .page { padding: 20px 12px 36px; }
       .panel { padding: 25px 18px; border-radius: 16px; }
       .question { min-height: 110px; }
@@ -161,6 +141,57 @@
   </style>
 </head>
 <body>
+  <style>
+    /* Compact music player; it does not change the quiz layout. */
+    .music-widget {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      font-family: Arial, sans-serif;
+    }
+    .music-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(91,57,31,.2);
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: #29201b;
+      color: #fff;
+      box-shadow: 0 5px 18px rgba(0,0,0,.2);
+      font: 700 .9rem Arial, sans-serif;
+    }
+    .music-frame-wrap {
+      width: min(320px, calc(100vw - 28px));
+      padding: 8px;
+      border-radius: 14px;
+      background: #fff6e8;
+      box-shadow: 0 8px 28px rgba(0,0,0,.22);
+    }
+    .music-frame-wrap iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 9px;
+    }
+    .music-caption {
+      margin: 0 0 7px;
+      color: #5b3924;
+      font: 600 .8rem Arial, sans-serif;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .music-widget { right: 10px; bottom: 10px; }
+      .music-toggle { padding: 11px 14px; font-size: .85rem; }
+    }
+  </style>
+
   <main class="page">
     <section id="quizPanel" class="panel" aria-live="polite">
       <p class="eyebrow">A little journey for us ❤️</p>
@@ -196,6 +227,23 @@ kriyite site hada ou ana 3andi deux bute rani 7ab nwsalalhom lawal li howa ntlab
 et la deuxième des chose pour dire happy anniversary for us omrii wlhh jawazt m3ak meilleur ftra fi 7yati li jms la kont ra7 ntkhylha ra7 njwzha hada ga3 bsbabk nto ya mrtii da7ktakk zinak tbhlili m3ak tmskhir ta3na lkdab ta3 kifach tla9ina 😂❤️wlh rani njawaz m3akk li jmi3 wa7ad y7lmo ms ana hmdkh rabi rza9ni bik ntii li ra7 jms nfarat fik wala nsm7 fik a vie nb9a n7abakk bntiii ou bidnilah nbynlak bali n7bk labgha bl9lil ana journiya ta3 le 26 sa7 jms chfina 3liha la 2 tenque date li hiya le 26 😂ms jms la nsit journiya hadik journiya li khlase 3raft bali li rahi 9adami hiya mrti ou yamat wladi la journi li sa7 tkhtft biha bzinn ta3 meilleur tfla fdnya ch3rha 3iniha chwrbhaa da7ktha 7chmtha khtfonii khalwni ghayas fik 7ata walit nd7ak wa7di wa7di ki rabi rza9ni bwa7da kima nti donc just bach n9olak tu est la meilleure omri ou tb9ay la meilleure 7ayati ou. A vie nb9aa n7abakk y bntii ntii donc happy anniversary for us for the good moment and the bad ones nb9aw kifkif omri jusqu’à la mort ❣️</div>
     </section>
   </main>
+
+  <aside class="music-widget" aria-label="Background music">
+    <div id="musicFrameWrap" class="music-frame-wrap hidden">
+      <p class="music-caption">Galbi – Version 2 · Doovea ❤️</p>
+      <iframe
+        id="galbiPlayer"
+        title="Galbi – Version 2 by Doovea"
+        src="https://www.youtube-nocookie.com/embed/Yui57leDUF0?playsinline=1&rel=0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <button id="musicToggle" class="music-toggle" type="button" aria-expanded="false">
+      <span aria-hidden="true">♫</span> Play our song
+    </button>
+  </aside>
 
   <script>
     // Answers are checked without case sensitivity and ignore extra spaces.
@@ -233,6 +281,17 @@ et la deuxième des chose pour dire happy anniversary for us omrii wlhh jawazt m
     const progressEl = document.getElementById("progress");
     const loveButton = document.getElementById("loveButton");
     const timerNote = document.getElementById("timerNote");
+    const musicToggle = document.getElementById("musicToggle");
+    const musicFrameWrap = document.getElementById("musicFrameWrap");
+
+    musicToggle.addEventListener("click", () => {
+      const opening = musicFrameWrap.classList.contains("hidden");
+      musicFrameWrap.classList.toggle("hidden", !opening);
+      musicToggle.setAttribute("aria-expanded", String(opening));
+      musicToggle.innerHTML = opening
+        ? '<span aria-hidden="true">♫</span> Hide music player'
+        : '<span aria-hidden="true">♫</span> Play our song';
+    });
 
     let currentStep = 0;
     let loveReady = false;
